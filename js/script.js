@@ -1244,6 +1244,35 @@ ${jh(e.uri)}
       return;
     }
 
+    /* INTRO-SCROLL-LOCK: 인트로와 히어로 등장이 끝날 때까지 스크롤을 잠깐 막음
+       (그 전에 스크롤하면 제목의 Y · r 이 날아갈 위치를 잘못 잡아, 맨 위로 와도 글자가 빠져 보임) */
+    const scrollKeys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
+    const lockEvents = ["wheel", "touchmove", "keydown"];
+    const block = (e) => {
+      if (e.type === "keydown" && scrollKeys.indexOf(e.key) < 0) return;
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    lockEvents.forEach((type) => window.addEventListener(type, block, { capture: true, passive: false }));
+    /* 스크롤바 · 새로고침 때의 위치 복원처럼 막을 수 없는 이동은 바로 맨 위로 되돌림 → 커튼이 열리면 항상 히어로 */
+    const keepTop = () => {
+      if (window.scrollY <= 0) return;
+      window.scrollTo(0, 0);
+      if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(0, { immediate: true, force: true });
+    };
+    window.addEventListener("scroll", keepTop);
+    const keeper = window.setInterval(keepTop, 100);
+    let unlocked = false;
+    const unlock = () => {
+      if (unlocked) return;
+      unlocked = true;
+      keepTop();
+      window.clearInterval(keeper);
+      window.removeEventListener("scroll", keepTop);
+      lockEvents.forEach((type) => window.removeEventListener(type, block, { capture: true }));
+    };
+    window.addEventListener("bannerAnimationComplete", () => setTimeout(unlock, 300), { once: true });
+    setTimeout(unlock, 10000); /* 문제가 생겨도 10초 뒤에는 반드시 풀림 */
     const introText = loader.querySelector(".loader-intro-text");
     const label = loader.querySelector(".loader-intro-label");
     const curtains = [curtainTop, curtainBottom];

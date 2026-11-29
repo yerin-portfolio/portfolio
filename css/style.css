@@ -2102,7 +2102,7 @@ body .lb__arrow--next{ right:10px; }
   aspect-ratio:1;
   border-radius:50%;
   pointer-events:none;
-  background:radial-gradient(closest-side, rgba(216,92,92,.075) 0%, rgba(216,92,92,.054) 30%, rgba(216,92,92,.025) 62%, rgba(216,92,92,.007) 83%, rgba(216,92,92,0) 100%);
+  background:radial-gradient(closest-side, rgba(216,92,92,.087) 0%, rgba(216,92,92,.062) 30%, rgba(216,92,92,.029) 62%, rgba(216,92,92,.008) 83%, rgba(216,92,92,0) 100%);
   translate:-50% -50%;
 }
 .hero .hero-copy::before{ left:39%; top:37%; width:clamp(220px,24vw,440px); }

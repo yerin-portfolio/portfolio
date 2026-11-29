@@ -199,31 +199,30 @@
         ]
       }
     </script>
+    <!-- 새로고침해도 브라우저가 이전 스크롤 위치로 되돌리지 않게 (항상 히어로부터) -->
+    <script>if ("scrollRestoration" in history) history.scrollRestoration = "manual";</script>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <main id="main-content">
-<!--INTRO-OFF
       <section class="loader" data-astro-cid-t34ph5kx>
-        <!~ 위 커튼 (top curtain) ~>
+        <!-- 위 커튼 (top curtain) -->
         <div class="curtain curtain-top" data-astro-cid-t34ph5kx>
           <svg class="curtain-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M0,0 L1440,0 L1440,40 Q1080,80 720,40 Q360,0 0,40 Z" fill="#F3ECDD"/>
           </svg>
         </div>
-        <!~ 아래 커튼 (bottom curtain) ~>
+        <!-- 아래 커튼 (bottom curtain) -->
         <div class="curtain curtain-bottom" data-astro-cid-t34ph5kx>
           <svg class="curtain-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M0,80 L1440,80 L1440,40 Q1080,0 720,40 Q360,80 0,40 Z" fill="#F3ECDD"/>
           </svg>
         </div>
-        <!~ 중앙 인트로 텍스트 ~>
+        <!-- 중앙 인트로 텍스트 -->
         <div class="loader-intro-text" data-astro-cid-t34ph5kx>
           <span class="loader-intro-label">Yerin Portfolio</span>
         </div>
       </section>
-INTRO-OFF-->
-      <!-- 인트로 잠시 끔: 되돌리려면 위의 INTRO-OFF 주석 두 줄만 지우기 -->
       <section class="hero" data-astro-cid-kpkoygro>
         <!-- Hero wave curtains -->
         <div class="hero-curtain hero-curtain-top" aria-hidden="true">
@@ -855,7 +854,7 @@ INTRO-OFF-->
             <div class="wk__viewport"></div>
             <!-- 취업 전에 만든 첫 포트폴리오 -->
             <div class="wk__first-wrap">
-              <a class="wk__first" href="https://dus0065dus-eng.github.io/yerin-s-portfolio/" target="_blank" rel="noopener"><span lang="en">VIEW PREVIOUS PORTFOLIO</span><span aria-hidden="true">&rarr;</span><span class="wk__first-sr"> (새 창에서 열림)</span></a>
+              <a class="wk__first" href="https://yerin-portfolio.github.io/yerin-s-portfolio/" target="_blank" rel="noopener"><span lang="en">VIEW PREVIOUS PORTFOLIO</span><span aria-hidden="true">&rarr;</span><span class="wk__first-sr"> (새 창에서 열림)</span></a>
               <p class="wk__first-note">＊ 취업 전 학원 과정에서 제작한 초기 포트폴리오입니다.</p>
             </div>
           </div>
