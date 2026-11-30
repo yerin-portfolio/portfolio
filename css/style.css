@@ -1573,7 +1573,7 @@ body .nav .nav-logo .nav-wordmark{
 }
 
 /* 태블릿 */
-@media (min-width:768px) and (max-width:1023px){
+@media (min-width:768px) and (max-width:1023.98px){
   .profile{ padding:72px 40px 112px; }
   .pr-inner{
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1581,6 +1581,20 @@ body .nav .nav-logo .nav-wordmark{
     max-width:760px;
   }
   .pr-me{ grid-column:1 / -1; }
+}
+
+/* 750~1023px: 사진 오른쪽에 이름 · 연락처 */
+@media (min-width:750px) and (max-width:1023.98px){
+  .pr-me{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    column-gap:60px;
+  }
+  .pr-me .pr-title{ grid-column:1 / -1; }
+  .pr-me .pr-photo{ grid-column:1; grid-row:2 / span 2; align-self:center; }
+  .profile .pr-me .pr-name{ grid-column:2; grid-row:2; align-self:end; margin-top:24px; }
+  .profile .pr-me .pr-info{ grid-column:2; grid-row:3; align-self:start; margin-top:12px; }
 }
 
 /* PC: 한 화면 안에 세 칸 */
@@ -2176,6 +2190,14 @@ body .pf .wk__first-note{ margin:12px 0 0; padding:0; font-size:12px; line-heigh
   /* 4) 분야 버튼은 왼쪽 정렬, 항목 4개는 두 개씩 두 줄 */
   body .services .tab-navigation{ width:100%; justify-content:flex-start; margin:0; }
   body .services .tab-content[data-astro-cid-jy42ldzf] .offering-items[data-astro-cid-jy42ldzf]{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+}
+/* ===== 태블릿 첫 화면 (767~1023px): 한 화면을 꽉 채우고 내용은 가운데 ===== */
+@media only screen and (min-width:767.02px) and (max-width:1023.98px){
+  .hero[data-astro-cid-kpkoygro]{ display:flex; flex-direction:column; justify-content:center; min-height:100vh; min-height:100svh; padding-bottom:0; }
+  .hero .hero-copy{ padding:44px 24px; }
+  .hero .hero-skills{ margin-top:34px; }
+  /* 아래 물결에 겹치지 않게 Scroll 표시를 위로 */
+  body .fixed-scroll{ bottom:84px; }
 }
 /* 메일 선택 창의 복사 버튼과 휴대폰 전용 버튼 */
 body .mail-pick__btn[hidden]{ display:none; }

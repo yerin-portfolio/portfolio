@@ -2177,7 +2177,7 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
 var isVideo = /\.(mp4|webm)(\?|$)/i.test(img.src);
       var media = isVideo
         ? '<video src="' + img.src + '"' + (img.poster ? ' poster="' + img.poster + '" preload="none"' : ' preload="metadata"') +
-          (img.muted ? " muted" : "") + ' loop playsinline aria-label="' + name + " " + (i + 1) + '"></video>' +
+          (img.muted ? " muted" : "") + ' loop playsinline controlslist="nodownload noremoteplayback" disableremoteplayback aria-label="' + name + " " + (i + 1) + '"></video>' +
           '<button type="button" class="wk-play" aria-label="' + name + " " + (i + 1) + ' 재생"></button>'
         : '<img src="' + img.src + '" alt="' + name + " " + (i + 1) + '" loading="lazy">';
       var ratio = img.ratio || 1; /* 가로 ÷ 세로 */
@@ -2249,6 +2249,11 @@ var isVideo = /\.(mp4|webm)(\?|$)/i.test(img.src);
     video.play();
     video.focus({ preventScroll: true });
   });
+  /* 영상 다운로드 막기: 우클릭(모바일은 길게 누르기) 메뉴의 '동영상 저장' 차단 */
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target.closest && e.target.closest("video, .wk-gallery figure.is-video")) e.preventDefault();
+  }, true);
+
   /* 한 번에 하나만 재생 */
   modalBody.addEventListener("play", function (e) {
     var figure = e.target.closest("figure");
