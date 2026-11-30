@@ -8,6 +8,17 @@
 // image: 카드 이미지 경로. 비어 있으면 프로젝트 이름이 대신 보입니다.
 // guide: Design 버튼 팝업 이미지 경로. 예) "images/guide_apata.jpg" (여러 장은 ["a.jpg", "b.jpg"])
 //        팝업 안에 버튼을 나누려면 1번처럼 [{ label: "버튼 이름", images: ["a.jpg"] }, ...]
+/* 챗봇 디자인 캡처: images/design/10/이름_01.jpg 처럼 번호 순서대로 (intro 만 intro_1.jpg) */
+var CHATBOT_NOTE = "* 서비스가 지속적으로 업데이트되고 있어 현재 화면과는 다를 수 있으며, 제가 작업에 참여한 시점의 디자인입니다.";
+function chatbotShots(name, count) {
+  var list = [];
+  for (var i = 1; i <= count; i++) {
+    var num = name === "intro" ? String(i) : (i < 10 ? "0" : "") + i;
+    list.push("images/design/10/" + name + "_" + num + ".jpg");
+  }
+  return list;
+}
+
 window.WORKS = [
   // 1
   {
@@ -171,9 +182,9 @@ window.WORKS = [
     url: "",
     role: "70% (초기 UI 디자인 및 웹 디자인 / 계속 변경 중)",
     tasks: "개발자가 구성한 초기 레이아웃을 바탕으로 UI 디자인 수정 및 개선, 사용자 편의성을 고려한 UI·UX 지속 개선, 페이지 내 콘텐츠 영역별 웹 레이아웃 제작, 이미지 및 비주얼 콘텐츠 제작 등",
-    guide: "",
-    /* Design 팝업에 이미지 대신 보여 줄 프로젝트 소개 글 */
-    story:
+    /* Design 팝업: 첫 버튼은 소개 글(html), 나머지는 화면 캡처. spaced: 캡처 사이를 띄워서 보여 줌 */
+    guide: [
+      { label: "프로젝트 소개", html:
       '<article class="wk-story">' +
       '<h3>AI 기반 병원 홈페이지 자동 구축 및 운영 플랫폼</h3>' +
       '<p>병원명과 주소 입력 시 관련 병원 정보를 자동으로 수집하여 홈페이지를 구축하는 AI 기반 플랫폼 프로젝트입니다.</p>' +
@@ -185,8 +196,14 @@ window.WORKS = [
       '<li>팝업 및 이미지 디자인 에셋 제작</li>' +
       '<li>단계별 튜토리얼 및 사용자 가이드 UI 디자인</li>' +
       '</ul>' +
-      '<p class="wk-story__note"><i aria-hidden="true">※</i>현재 서비스가 지속적으로 업데이트 및 개편되고 있어, 퇴사 당시 작업했던 화면과 디자인을 현재 서비스에서 확인하기 어렵습니다. 이에 따라 실제 서비스 화면 대신 담당했던 주요 작업 내용을 중심으로 기재했습니다.</p>' +
-      "</article>",
+      '<p class="wk-story__note"><i aria-hidden="true">※</i>서비스가 지속적으로 업데이트되고 있어 현재 화면과는 다를 수 있으며, 첨부한 이미지는 제가 작업에 참여한 시점의 디자인입니다. 병원 정보와 개인정보는 모자이크 처리했습니다.</p>' +
+      "</article>" },
+      { label: "첫 화면", spaced: true, note: CHATBOT_NOTE, images: chatbotShots("intro", 2) },
+      { label: "튜토리얼 가이드", spaced: true, note: CHATBOT_NOTE, images: chatbotShots("tutorial", 9) },
+      { label: "내부 페이지", spaced: true, note: CHATBOT_NOTE, images: chatbotShots("page", 17) },
+      { label: "템플릿 설정", spaced: true, note: CHATBOT_NOTE, images: chatbotShots("template", 10) },
+      { label: "팝업 설정", spaced: true, note: CHATBOT_NOTE, images: chatbotShots("popup", 4) },
+    ],
   },
   // 11
   {
@@ -1884,6 +1901,72 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
   var sections = []; /* [{ label, images }] */
   var openTitle = "";
 
+  /* 캡처 자동 스크롤: spaced 화면에서만. 휠·터치·클릭을 하면 멈추고, 버튼으로 다시 시작 */
+  var autoBtn = document.createElement("button");
+  autoBtn.type = "button";
+  autoBtn.className = "wk-modal__auto";
+  autoBtn.hidden = true;
+  modal.appendChild(autoBtn);
+  var AUTO_SPEED = 300; /* 1초에 내려가는 거리(px). 클수록 빠름 */
+  var autoFrame = 0;
+  var autoTimer = 0;
+  var autoOn = false;
+
+  function atEnd() {
+    return modalBody.scrollTop + modalBody.clientHeight >= modalBody.scrollHeight - 2;
+  }
+
+  function stopAuto() {
+    autoOn = false;
+    clearTimeout(autoTimer);
+    cancelAnimationFrame(autoFrame);
+    autoBtn.classList.remove("is-on");
+    autoBtn.textContent = "▶ 자동 스크롤";
+  }
+
+  function startAuto(delay) {
+    stopAuto();
+    autoOn = true;
+    autoBtn.classList.add("is-on");
+    autoBtn.textContent = "❚❚ 멈추기";
+    autoTimer = setTimeout(function () {
+      var last = null;
+      var position = modalBody.scrollTop; /* 소수점까지 따로 계산 */
+      var stuck = 0;
+      autoFrame = requestAnimationFrame(function move(time) {
+        if (!autoOn) return;
+        if (last !== null) position += (AUTO_SPEED * Math.min(time - last, 100)) / 1000;
+        last = time;
+        modalBody.scrollTop = position;
+        /* 끝에 닿은 채로 1초가 지나면 멈춤 (아직 불러오는 이미지가 있으면 기다림) */
+        stuck = atEnd() ? stuck + 1 : 0;
+        if (atEnd()) position = modalBody.scrollTop;
+        if (stuck > 60) stopAuto();
+        else autoFrame = requestAnimationFrame(move);
+      });
+    }, delay);
+  }
+
+  function setAuto(show) {
+    stopAuto();
+    autoBtn.hidden = !show;
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (show && !calm) startAuto(1500);
+  }
+
+  autoBtn.addEventListener("click", function () {
+    if (autoOn) return stopAuto();
+    if (atEnd()) modalBody.scrollTop = 0;
+    startAuto(0);
+  });
+  ["wheel", "touchstart", "pointerdown"].forEach(function (type) {
+    modalBody.addEventListener(type, function () { if (autoOn) stopAuto(); }, { passive: true });
+  });
+  modal.addEventListener("keydown", function (e) {
+    if (autoOn && /^(Arrow|Page|Home|End)/.test(e.key)) stopAuto();
+  });
+  modal.addEventListener("close", stopAuto);
+
   /* 선택한 버튼의 이미지를 아래에 보여 줌 */
   function showSection(index) {
     var section = sections[index];
@@ -1893,10 +1976,12 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
       ? section.html
       : section.images.length
       ? note + section.images.map(function (src, i) {
-          return '<img src="' + src + '" alt="' + name + " " + (i + 1) + '">';
+          return '<img src="' + src + '" alt="' + name + " " + (i + 1) + '"' + (section.spaced && i > 0 ? ' loading="lazy"' : "") + ">";
         }).join("")
       : "<p>디자인 이미지를 준비하고 있습니다.</p>";
+    modalBody.classList.toggle("is-shots", !!section.spaced);
     modalBody.scrollTop = 0;
+    setAuto(!!section.spaced);
     Array.prototype.forEach.call(modalTabs.children, function (tab, i) {
       tab.setAttribute("aria-pressed", i === index ? "true" : "false");
     });
@@ -2060,6 +2145,8 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
   function openGallery(v) {
     var tabs = v.tabs || [];
     galleryItem = v;
+    modalBody.classList.remove("is-shots");
+    setAuto(false);
     modalTitle.textContent = v.title;
     modalTabs.innerHTML = tabs.map(function (tab, i) {
       return '<button type="button" class="wk-modal__tab" data-gtab="' + i + '">' + tab.label + "</button>";
@@ -2497,15 +2584,73 @@ const initApp=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{Wt();if(
 })();
 
 /* ===== 연락하기 ===== */
-// 휴대폰·태블릿: 메일 앱(받는 사람 입력됨) / 문자 앱이 바로 열림
-// PC: 메일은 Gmail·네이버 중 골라 쓰기 화면을 열고, 전화번호는 누르면 복사
+// 메일: 모든 화면에서 선택 창 (Gmail · 네이버 · 주소 복사, 휴대폰은 메일 앱도)
+// PC: 전화번호는 누르면 복사 / 휴대폰: 전화 · 문자 · 복사 선택 (아래 코드)
 ;(function () {
-  var mail = document.querySelector('.ct__item[href^="mailto:"]');
-  var sms = document.querySelector('.ct__item[href^="sms:"]');
   var picker = document.querySelector(".mail-pick");
+  if (!picker) return;
+  var links = document.querySelectorAll('.ct__item[href^="mailto:"], .pr-info a[href^="mailto:"]');
+  var app = picker.querySelector(".mail-pick__app");
+  var copyButton = picker.querySelector(".mail-pick__copy");
+  var address = picker.querySelector(".mail-pick__to strong");
+  var timer;
   var isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (isPhone || !mail || !sms || !picker) return;
+  app.hidden = !isPhone;
+
+  Array.prototype.forEach.call(links, function (link) {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      picker.showModal();
+      if (window.lenis) window.lenis.stop();
+    });
+  });
+
+  function fallbackCopy(text) {
+    var box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.cssText = "position:fixed;opacity:0";
+    picker.appendChild(box); /* 창이 열려 있는 동안은 창 안에 있어야 선택됨 */
+    box.select();
+    box.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    box.remove();
+    return ok;
+  }
+  function showResult(ok) {
+    copyButton.textContent = ok ? "✓ 주소를 복사했어요" : "위 주소를 길게 눌러 복사해 주세요";
+    clearTimeout(timer);
+    timer = setTimeout(function () { copyButton.textContent = "메일 주소 복사하기"; }, 3000);
+  }
+  copyButton.addEventListener("click", function () {
+    var text = address.textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { showResult(true); }, function () { showResult(fallbackCopy(text)); });
+    } else {
+      showResult(fallbackCopy(text));
+    }
+  });
+
+  /* 메일을 고르거나, 닫기 버튼·바깥을 누르면 닫힘 (복사는 결과를 보여 주려고 열어 둠) */
+  picker.addEventListener("click", function (e) {
+    if (e.target === picker || e.target.closest(".mail-pick__close, a.mail-pick__btn")) {
+      setTimeout(function () { picker.close(); }, 0);
+    }
+  });
+  picker.addEventListener("close", function () {
+    if (window.lenis) window.lenis.start();
+  });
+})();
+
+/* ===== 연락하기(PC): 전화번호를 누르면 복사 ===== */
+;(function () {
+  var sms = document.querySelector('.ct__item[href^="sms:"]');
+  var isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isPhone || !sms) return;
 
   /* PC에서는 문자를 보낼 수 없으므로, 누르면 번호를 복사하고 카드에 결과를 보여 줌 */
   var label = sms.querySelector(".ct__label");
@@ -2555,21 +2700,6 @@ const initApp=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{Wt();if(
   });
   sms.addEventListener("keydown", function (e) {
     if (e.key === " ") { e.preventDefault(); sms.click(); }
-  });
-  mail.setAttribute("aria-haspopup", "dialog");
-  mail.addEventListener("click", function (e) {
-    e.preventDefault();
-    picker.showModal();
-    if (window.lenis) window.lenis.stop();
-  });
-  /* 항목을 고르거나, 닫기 버튼·바깥을 누르면 닫힘 */
-  picker.addEventListener("click", function (e) {
-    if (e.target === picker || e.target.closest(".mail-pick__close, .mail-pick__btn")) {
-      setTimeout(function () { picker.close(); }, 0);
-    }
-  });
-  picker.addEventListener("close", function () {
-    if (window.lenis) window.lenis.start();
   });
 })();
 
@@ -2661,6 +2791,13 @@ const initApp=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{Wt();if(
   function show(i) {
     index = (i + list.length) % list.length; /* 끝에서 처음으로 이어짐 */
     unzoom();
+    box.classList.remove("is-long");
+    /* 챗봇 캡처 중 세로로 긴 것은 화면에 다 넣지 않고, 가로를 맞춰 위아래로 내려 보게 함 */
+    view.onload = function () {
+      var long = gallery.classList.contains("is-shots") && view.naturalHeight > view.naturalWidth * 1.1;
+      box.classList.toggle("is-long", long);
+      stage.scrollTop = 0;
+    };
     view.src = list[index].getAttribute("src");
     view.alt = list[index].alt;
     num.textContent = index + 1 + " / " + list.length;
@@ -2681,28 +2818,39 @@ const initApp=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{Wt();if(
   }
 
   function open(img) {
-    list = Array.prototype.slice.call(gallery.querySelectorAll(".wk-gallery img"));
+    list = Array.prototype.slice.call(gallery.querySelectorAll(gallery.classList.contains("is-shots") ? "img" : ".wk-gallery img"));
     opener = img;
     box.showModal();
     show(list.indexOf(img));
   }
 
   /* 모음 팝업의 사진을 누르거나, 키보드로 선택해 Enter */
+  /* 누른 곳의 사진: 모음 팝업의 칸, 또는 챗봇처럼 캡처를 나열한 화면 */
+  function pick(target) {
+    if (gallery.classList.contains("is-shots")) return target.tagName === "IMG" ? target : null;
+    var figure = target.closest(".wk-gallery figure");
+    return figure && figure.querySelector("img");
+  }
   gallery.addEventListener("click", function (e) {
-    var figure = e.target.closest(".wk-gallery figure");
-    var img = figure && figure.querySelector("img");
+    var img = pick(e.target);
     if (img) open(img);
   });
   gallery.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
-    var figure = e.target.closest(".wk-gallery figure");
-    var img = figure && figure.querySelector("img");
+    var img = pick(e.target);
     if (!img) return;
     e.preventDefault();
     open(img);
   });
   /* 팝업 내용이 바뀌면 사진을 키보드로도 고를 수 있게 함 */
   new MutationObserver(function () {
+    if (gallery.classList.contains("is-shots")) {
+      gallery.querySelectorAll("img").forEach(function (img) {
+        img.setAttribute("tabindex", "0");
+        img.setAttribute("role", "button");
+        img.setAttribute("title", "눌러서 크게 보기");
+      });
+    }
     gallery.querySelectorAll(".wk-gallery figure").forEach(function (figure) {
       if (!figure.querySelector("img")) return;
       figure.setAttribute("tabindex", "0");
@@ -2753,7 +2901,8 @@ const initApp=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{Wt();if(
 
   box.addEventListener("close", function () {
     view.removeAttribute("src");
-    if (opener && opener.parentElement) opener.parentElement.focus({ preventScroll: true });
+    var back = opener && (gallery.classList.contains("is-shots") ? opener : opener.parentElement);
+    if (back) back.focus({ preventScroll: true });
   });
 })();
 
