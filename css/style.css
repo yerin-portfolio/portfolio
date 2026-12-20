@@ -778,7 +778,7 @@ body.menu-open{
   letter-spacing: .18em;
   margin-right: -.18em;    /* 마지막 글자의 자간만큼 가운데 보정 */
   text-transform: uppercase;
-  color: var(--c-ivory);
+  color: var(--c-blue);
   white-space: nowrap;
   opacity: 0;   /* 스크립트가 준비되기 전에 글자가 먼저 보이지 않게 */
 }
