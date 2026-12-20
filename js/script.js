@@ -307,7 +307,8 @@ window.WORKS = [
       { label: "소개페이지", images: ["images/design/17/about.jpg"] },
     ],
   },
-  // 18
+  // 18  (잠시 숨김: 다시 보이게 하려면 아래 /* 와 이 카드 끝의 */ 를 지우세요)
+  /*
   {
     title: "AI 도구를 활용한 관리자 페이지",
     category: "web",
@@ -351,6 +352,7 @@ window.WORKS = [
       '</article>' },
     ],
   },
+  */
 ];
 
 /* ===== VISUAL DESIGN 목록 (카드를 누르면 이미지 모음 팝업) ===== */
