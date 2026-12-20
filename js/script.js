@@ -307,6 +307,50 @@ window.WORKS = [
       { label: "소개페이지", images: ["images/design/17/about.jpg"] },
     ],
   },
+  // 18
+  {
+    title: "AI 도구를 활용한 관리자 페이지",
+    category: "web",
+    image: "",
+    url: "https://tantan-test-demo.rf.gd/admin/index.php",
+    guideLabel: "체험방법", // Design 대신 보이는 버튼 이름
+    guideTitle: "관리자 페이지 체험 방법", // 팝업 제목
+    // Web 버튼을 누를 때마다 이 안내창이 먼저 뜨고, 닫으면 url 이 새 창으로 열립니다.
+    webNotice: {
+      badge: "NOTICE",
+      title: "실제 병원과 무관한<br>포트폴리오용 연습 작업물입니다",
+      desc: "실무에서 작업한 세종탄탄 홈페이지를 기준으로, 관리자 페이지 구현을 연습하기 위해 만든 작업물입니다. 관리자 페이지가 어떻게 구성되어 있고, 수정하면 사이트에 어떻게 반영되는지 직접 확인해 보실 수 있습니다.",
+      pw: "1234",
+      small: "체험용 데모이므로 개인정보나 민감한 내용은 입력하지 말아 주세요.<br>체험이 끝나면 ‘처음으로 돌려놓기’를 눌러 주세요.",
+      button: "닫기",
+    },
+    role: "개인 프로젝트 (관리자 페이지 기획·구현)",
+    tasks: "실무에서 제작한 병원 홈페이지를 바탕으로 관리자 페이지 구현을 연습한 개인 프로젝트입니다. AI 코딩 도구를 활용해 문구·이미지 수정, 공지사항 관리, 전체 문구 일괄 변경, 초기화 기능을 구현했습니다.",
+    guide: [
+      { label: "체험 방법", html:
+      '<article class="wk-story">' +
+      '<h3>관리자 페이지를 직접 사용해 보세요</h3>' +
+      '<p>방문자가 직접 수정하고 저장해 볼 수 있는 체험용 데모입니다. 체험 후에는 한 번의 클릭으로 처음 상태로 되돌릴 수 있습니다.</p>' +
+      '<h4>체험 순서</h4>' +
+      '<ul>' +
+      '<li class="wk-step">1. 카드의 <strong>Web</strong> 버튼을 누르고 안내를 확인한 뒤 관리자 페이지로 이동합니다.</li>' +
+      '<li class="wk-step">2. 비밀번호 <strong>1234</strong>를 입력해 로그인합니다.</li>' +
+      '<li class="wk-step">3. 왼쪽 메뉴에서 페이지를 골라 문구나 사진을 수정하고 <strong>저장</strong>을 누릅니다.</li>' +
+      '<li class="wk-step">4. 상단의 <strong>사이트 바로가기</strong>를 눌러 수정한 내용이 바로 반영됐는지 확인합니다.</li>' +
+      '<li class="wk-step">5. 사이트에서도 <strong>관리자 바로가기</strong> 버튼으로 관리자 화면으로 돌아올 수 있습니다.</li>' +
+      '<li class="wk-step">6. 모두 사용해 보셨다면 관리자 화면의 <strong>처음으로 돌려놓기</strong>를 눌러 기본 세팅으로 복구해 주세요.</li>' +
+      '</ul>' +
+      '<h4>구현한 기능</h4>' +
+      '<ul>' +
+      '<li>페이지별 문구·이미지 수정 및 즉시 반영</li>' +
+      '<li>공지사항 작성·수정·삭제</li>' +
+      '<li>전화번호·주소 등 공통 문구 일괄 변경</li>' +
+      '<li>페이지 숨김·삭제·되살리기, 페이지별/전체 초기화</li>' +
+      '</ul>' +
+      '<p class="wk-story__note">체험용 데모이므로 개인정보나 민감한 내용은 입력하지 말아 주세요. 실무 프로젝트가 아닌, AI 도구를 활용한 관리자 페이지 구현 연습용 개인 프로젝트입니다.</p>' +
+      '</article>' },
+    ],
+  },
 ];
 
 /* ===== VISUAL DESIGN 목록 (카드를 누르면 이미지 모음 팝업) ===== */
@@ -1630,7 +1674,7 @@ const F = () => {
   /* ── Confetti on click ── */
   const spawnConfetti = (e) => {
     const count = s.utils.random(30, 50, 1);
-    const colors = ["#252525", "#4E0000", "#C5B49D"];
+    const colors = ["#4E0000", "#CEE7F3"];
     const vb = hero.getBoundingClientRect();
     for (let i = 0; i < count; i++) {
       const dot = document.createElement("span");
@@ -1867,13 +1911,16 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
   function card(item) {
     var index = works.indexOf(item);
     /* 링크가 있는 작업에만 Web 버튼 표시 */
-    var web = item.url && item.url !== "#"
+    /* webNotice 가 있으면 링크 대신 안내 팝업을 먼저 띄우고, 닫으면 링크로 이동 */
+    var web = item.url && item.url !== "#" && item.webNotice
+      ? '<button type="button" class="wk__btn" data-web="' + index + '" aria-haspopup="dialog">Web</button>'
+      : item.url && item.url !== "#"
       ? '<a class="wk__btn" href="' + item.url + '" target="_blank" rel="noopener">Web</a>'
       : "";
     /* design: false 인 작업에는 Design 버튼을 표시하지 않음 */
     var design = item.design === false
       ? ""
-      : '<button type="button" class="wk__btn" data-guide="' + index + '" aria-haspopup="dialog">Design</button>';
+      : '<button type="button" class="wk__btn" data-guide="' + index + '" aria-haspopup="dialog">' + (item.guideLabel || "Design") + "</button>";
     var thumb = item.image
       ? '<div class="wk__thumb' + (item.fit === "contain" ? " wk__thumb--contain" : "") + '"><img src="' + item.image + '" alt="' + item.title + ' 화면" loading="lazy"></div>'
       : '<div class="wk__thumb wk__thumb--blank" aria-hidden="true"><span>' + item.title + "</span></div>";
@@ -1994,7 +2041,7 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
     openTitle = item.title;
     modal.classList.remove("is-gallery");
     topNote.hidden = true;
-    modalTitle.textContent = item.title + (item.story ? " 프로젝트 소개" : " 디자인");
+    modalTitle.textContent = item.guideTitle || item.title + (item.story ? " 프로젝트 소개" : " 디자인");
     modalTabs.innerHTML = tabbed
       ? sections.map(function (section, i) {
           return '<button type="button" class="wk-modal__tab" data-tab="' + i + '">' + section.label + "</button>";
@@ -2015,6 +2062,40 @@ var C=window.__gsap;const d=new WeakMap,u=new WeakMap;function g(t){const e=t.qu
   viewport.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-guide]");
     if (btn) openGuide(works[btn.getAttribute("data-guide")]);
+    /* Web 버튼: 전용 안내창을 먼저 띄우고, 어떤 방식으로 닫든 링크를 새 창으로 엽니다 */
+    var web = e.target.closest("[data-web]");
+    if (web) showNotice(works[web.getAttribute("data-web")]);
+  });
+
+  var notice = document.createElement("dialog");
+  notice.className = "wk-notice";
+  notice.setAttribute("aria-labelledby", "wkNoticeTitle");
+  document.body.appendChild(notice);
+  var noticeUrl = "";
+  function showNotice(item) {
+    var n = item.webNotice;
+    noticeUrl = item.url;
+    notice.innerHTML =
+      '<div class="wk-notice__head"><span class="wk-notice__badge">' + n.badge + "</span></div>" +
+      '<div class="wk-notice__inner">' +
+      '<h3 class="wk-notice__title" id="wkNoticeTitle">' + n.title + "</h3>" +
+      '<p class="wk-notice__desc">' + n.desc + "</p>" +
+      '<div class="wk-notice__pw"><span>로그인 비밀번호</span><strong>' + n.pw + "</strong></div>" +
+      '<p class="wk-notice__small">' + n.small + "</p>" +
+      '<button type="button" class="wk-notice__btn" data-close>' + n.button + "</button>" +
+      '<p class="wk-notice__hint">닫으면 관리자 페이지가 새 창으로 열립니다.</p>' +
+      "</div>";
+    notice.showModal();
+    if (window.lenis) window.lenis.stop();
+  }
+  notice.addEventListener("click", function (e) {
+    if (e.target === notice || e.target.closest("[data-close]")) notice.close();
+  });
+  notice.addEventListener("close", function () {
+    if (window.lenis) window.lenis.start();
+    var url = noticeUrl;
+    noticeUrl = "";
+    if (url) window.open(url, "_blank", "noopener");
   });
   /* 닫기 버튼 또는 팝업 바깥 어두운 곳을 누르면 닫힘 (Esc 키도 가능) */
   modal.addEventListener("click", function (e) {
@@ -2378,9 +2459,10 @@ const u=l?l.querySelectorAll(".transition-slide .panel"):[];
 let _={lines:[]};try{const z=U.create(".intro .column-2 h2",{type:"lines",linesClass:"line"});if(z&&z.lines)_=z}catch(Y){}
 const pr=w&&w.querySelector(".profile");if(pr)W.set(pr,{autoAlpha:0,pointerEvents:"none"});if(l)W.set(l,{autoAlpha:0,pointerEvents:"none"});
 if(u&&u.length)W.set(u,{transformOrigin:y=>y%2?"left":"right"});
-if(w){const pinTl=W.timeline({scrollTrigger:{trigger:w,start:"top top",end:pr?"+=1900":"+=1800",pin:!0,pinSpacing:!0,scrub:1,invalidateOnRefresh:!0}});
-if(_.lines&&_.lines.length)pinTl.to(_.lines,{backgroundPositionX:"0%",stagger:.8,duration:1.6});
-if(r)pinTl.from(r,{yPercent:100,duration:3.2},">-20%");else if(s)pinTl.to(s.querySelector("h2"),{autoAlpha:0,duration:1},">1.2");if(pr){pinTl.to(pr,{autoAlpha:1,pointerEvents:"auto",duration:.6});pinTl.from(pr.querySelectorAll(".pr-col"),{y:40,autoAlpha:0,stagger:.35,duration:1.2,ease:"power2.out"},"<");pinTl.addLabel("profile",">0.3");pinTl.to({},{duration:2.4})}
+if(w){const pinTl=W.timeline({scrollTrigger:{trigger:w,start:"top top",end:pr?"+=1500":"+=1400",pin:!0,pinSpacing:!0,scrub:1,invalidateOnRefresh:!0}});
+/* 소개 문장: 스크롤 양에 맞추지 않고, 이 영역에 도착하면 한 줄씩 스르륵 저절로 밝아짐 */
+if(_.lines&&_.lines.length){const it=W.timeline({paused:!0,delay:.1}).to(_.lines,{backgroundPositionX:"0%",stagger:.28,duration:.6,ease:"power1.out"});Q.create({trigger:w,start:"top 10%",once:!0,onEnter:()=>it.play()})}
+if(r)pinTl.from(r,{yPercent:100,duration:3.2},">-20%");else if(s)pinTl.to(s.querySelector("h2"),{autoAlpha:0,duration:1},">2.5");if(pr){pinTl.to(pr,{autoAlpha:1,pointerEvents:"auto",duration:.6});pinTl.from(pr.querySelectorAll(".pr-col"),{y:40,autoAlpha:0,stagger:.35,duration:1.2,ease:"power2.out"},"<");pinTl.addLabel("profile",">0.3");pinTl.to({},{duration:2.4})}
 if(l)pinTl.to(l,{autoAlpha:1,pointerEvents:"auto",duration:1.6});
 if(a)pinTl.to(a,{yPercent:-60,ease:"none",duration:2.4});
 if(u&&u.length)pinTl.from(u,{scaleX:0,stagger:.15,ease:"sine.inOut",duration:1.4});
@@ -2390,7 +2472,7 @@ if(A&&b){W.timeline({scrollTrigger:{trigger:A,start:"top top",end:"+=140%",pin:!
 const f=document.querySelector(".interruption-strip"),m=f&&f.querySelectorAll(".text");
 let E=null;try{if(m&&m.length)E=U.create(m,{type:"words",wordsClass:"word"})}catch(Y){}
 if(f&&E&&E.words)W.timeline({scrollTrigger:{trigger:f,start:"top top",end:"+=120%",pin:!0,pinSpacing:!0,scrub:1,invalidateOnRefresh:!0}}).to(E.words,{backgroundPositionX:"0%",stagger:.6,duration:1.2});
-const oc=document.querySelector(".outro"),ol=oc&&oc.querySelectorAll(".line");if(ol&&ol.length)W.timeline({scrollTrigger:{trigger:oc,start:"top top",end:"+=120%",pin:!0,pinSpacing:!0,scrub:1,invalidateOnRefresh:!0}}).to(ol,{backgroundPositionX:"0%",stagger:.8,duration:1.6}).to({},{duration:.6});
+const oc=document.querySelector(".outro"),ol=oc&&oc.querySelectorAll(".line");if(ol&&ol.length){const ot=W.timeline({paused:!0,delay:.1}).to(ol,{backgroundPositionX:"0%",stagger:.22,duration:.55,ease:"power1.out"});Q.create({trigger:oc,start:"top 10%",once:!0,onEnter:()=>ot.play()})}/* 마무리 멘트: 고정·스크롤 연동 없이, 도착하면 한 줄씩 저절로 밝아짐 */
 const H=document.querySelector(".large-video"),S=H&&H.querySelector(".video-js"),v=H&&H.querySelector(".accent");
 if(v)W.set(v,{autoAlpha:0,display:"none"});
 if(S){W.set(S,{autoAlpha:1,opacity:1,clearProps:"transform"});if(H)W.fromTo(S,{scale:.94,opacity:.35},{scale:1,opacity:1,ease:"none",scrollTrigger:{trigger:H,start:"top 85%",end:"top 30%",scrub:1}})}
@@ -2482,110 +2564,236 @@ const initApp=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{Wt();if(
   update();
 })();
 
-/* ===== 포트폴리오: 처음 왔을 때 '버튼을 눌러보세요' 안내 ===== */
+/* ===== 포트폴리오: 처음 왔을 때 '버튼을 눌러보세요' 안내 =====
+   화면에 보이는 안내 대상(Visual 전환 · 카드 Design · 이전 포트폴리오)은 번호(1, 2, …)를 붙여 한꺼번에 띄움 */
 ;(function () {
   var section = document.querySelector(".pf");
   if (!section || !window.IntersectionObserver) return;
   var SHOW_TIME = 7000; /* 안내가 떠 있는 시간(ms) */
+  var SHOW_TIME_GROUP = 10000; /* 둘 이상이 함께 뜰 때는 읽을 시간이 더 필요해서 길게 */
   var viewport = section.querySelector(".wk__viewport");
-  var shown = false;
-  var done = false;
-  var timer;
+  var filters = section.querySelector(".wk__filters");
+  var first = section.querySelector(".wk__first");
+  var items = [];
+  var shownList = []; /* 지금 떠 있는 안내 */
+  var groupTimer = null;
+  var waitTimer = null;
+  var following = false;
 
-  var hint = document.createElement("button");
-  hint.type = "button";
-  hint.className = "wk-hint";
-  hint.setAttribute("aria-label", "안내 닫기: Web, Design 버튼을 클릭하면 자세히 확인하실 수 있어요");
-  hint.innerHTML = '<span class="wk-hint__hand" aria-hidden="true">👇</span><span class="wk-hint__bubble"><strong>Web · Design</strong> 버튼을 클릭하면<br>자세히 확인하실 수 있어요</span>';
-  document.body.appendChild(hint);
-  var hand = hint.querySelector(".wk-hint__hand");
-
-  /* 지금 화면 안에 온전히 보이는 첫 번째 카드의 버튼 줄 */
-  function findTarget() {
-    var rows = viewport.querySelectorAll(".wk__grid:not([aria-hidden]) .wk__actions");
-    for (var i = 0; i < rows.length; i++) {
-      if (!rows[i].querySelector("[data-guide]")) continue;
-      var r = rows[i].getBoundingClientRect();
-      if (r.left >= 0 && r.right <= window.innerWidth && r.top > 80 && r.bottom < window.innerHeight - 10) return rows[i];
-    }
-    return null;
+  function fullyVisible(el, minTop) {
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth && r.top > minTop && r.bottom < window.innerHeight - 10;
   }
 
-  /* 손가락이 위에서 Design 버튼을 가리키도록 위치를 맞춤 (아래 자리가 없으면 버튼 위에서 가리킴) */
-  function place() {
-    var row = findTarget();
-    hint.classList.toggle("is-away", !row);
-    if (!row) return;
-    var rect = row.lastElementChild.getBoundingClientRect();
-    var width = hint.offsetWidth;
-    var height = hint.offsetHeight;
-    var above = rect.bottom + height > window.innerHeight - 8;
-    var center = rect.left + rect.width / 2;
-    var left = Math.max(12, Math.min(center - width / 2, document.documentElement.clientWidth - width - 12));
-    hint.classList.toggle("is-above", above);
-    var top = above ? rect.top - height + 8 : rect.bottom - 8;
-    hand.style.transform = "translateX(" + (center - (left + width / 2)) + "px)";
-    hint.style.setProperty("--tail-x", center - (left + width / 2) + "px"); /* 말풍선 꼬리 위치 */
-    hint.style.left = left + "px";
-    hint.style.top = top + "px";
-    /* 손가락은 항상 버튼 위에서 아래로 가리킴 (말풍선 위치와 상관없음) */
-    hand.style.top = rect.top - 4 - hand.offsetHeight - top + "px";
+  function firstCardRow() {
+    var row = viewport.querySelector(".wk__grid:not([aria-hidden]) .wk__actions");
+    return row && row.querySelector("[data-guide]") ? row : null;
   }
 
-  /* 떠 있는 동안 스크롤을 따라 버튼에 붙어 있음 */
+  /* 화면 전체를 어둡게 덮는 막: 안내 대상 둘레만 뚫음 (클릭은 그대로 통과) */
+  var dim = document.createElement("div");
+  dim.className = "wk-dim";
+  dim.setAttribute("aria-hidden", "true");
+  document.body.appendChild(dim);
+
+  /* 오른쪽 위 X: 떠 있는 안내를 한 번에 끄기 */
+  var closeAll = document.createElement("button");
+  closeAll.type = "button";
+  closeAll.className = "wk-hint-close";
+  closeAll.setAttribute("aria-label", "안내 모두 닫기");
+  document.body.appendChild(closeAll);
+  closeAll.addEventListener("click", function () {
+    /* 아직 안 뜬 안내도 함께 끄기: 1번만 닫히고 2번이 뒤늦게 다시 뜨는 일이 없게 */
+    items.forEach(function (it) { it.done = true; });
+    shownList.slice().forEach(function (it) {
+      it.hint.classList.remove("is-show");
+      if (it.cfg.ring) section.classList.remove(it.cfg.ring);
+    });
+    shownList = [];
+    endGroup();
+  });
+
+  function holePath(r, pad) {
+    var x = r.left - pad, y = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+    var rad = Math.min(h / 2, 999);
+    return "M" + (x + rad) + " " + y + "H" + (x + w - rad) + "A" + rad + " " + rad + " 0 0 1 " + (x + w - rad) + " " + (y + h) +
+      "H" + (x + rad) + "A" + rad + " " + rad + " 0 0 1 " + (x + rad) + " " + y + "Z";
+  }
+
+  function paintDim() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var d = "M0 0H" + w + "V" + h + "H0Z";
+    shownList.forEach(function (it) {
+      if (it.rect) d += holePath(it.rect, 6);
+    });
+    dim.style.clipPath = 'path(evenodd, "' + d + '")';
+  }
+
+  function makeItem(cfg) {
+    var it = { cfg: cfg, done: false, shown: false, rect: null };
+    var hint = document.createElement("button");
+    hint.type = "button";
+    hint.className = "wk-hint";
+    hint.setAttribute("aria-label", cfg.label);
+    hint.innerHTML = '<span class="wk-hint__hand" aria-hidden="true">👇</span><span class="wk-hint__bubble"><b class="wk-hint__num" aria-hidden="true"></b>' + cfg.html + "</span>";
+    document.body.appendChild(hint);
+    it.hint = hint;
+    it.hand = hint.querySelector(".wk-hint__hand");
+    it.num = hint.querySelector(".wk-hint__num");
+
+    /* 손가락이 위에서 버튼을 가리키도록 위치를 맞춤 (아래 자리가 없으면 버튼 위에서 가리킴) */
+    it.place = function () {
+      var target = cfg.target();
+      hint.classList.toggle("is-away", !target);
+      it.rect = target ? target.getBoundingClientRect() : null;
+      if (!target) return;
+      var rect = it.rect;
+      var width = hint.offsetWidth;
+      var height = hint.offsetHeight;
+      var above = cfg.above || rect.bottom + height > window.innerHeight - 8;
+      var center = rect.left + rect.width / 2;
+      var left = Math.max(12, Math.min(center - width / 2, document.documentElement.clientWidth - width - 12));
+      hint.classList.toggle("is-above", above);
+      var top = above ? rect.top - height + 8 : rect.bottom - 8;
+      it.hand.style.transform = "translateX(" + (center - (left + width / 2)) + "px)";
+      hint.style.setProperty("--tail-x", center - (left + width / 2) + "px"); /* 말풍선 꼬리 위치 */
+      hint.style.left = left + "px";
+      hint.style.top = top + "px";
+      /* 손가락은 항상 버튼 위에서 아래로 가리킴 (말풍선 위치와 상관없음) */
+      it.hand.style.top = rect.top - 4 - it.hand.offsetHeight - top + "px";
+    };
+
+    /* 안내를 누르거나 안내하는 버튼을 누르면 그 안내만 닫힘 */
+    hint.addEventListener("click", function () { hideOne(it); });
+    cfg.clickArea.addEventListener("click", function (e) {
+      if (e.target.closest(cfg.clickSelector)) hideOne(it);
+    });
+    items.push(it);
+  }
+
   function follow() {
-    if (done) return;
-    place();
+    if (!shownList.length) { following = false; return; }
+    shownList.forEach(function (it) { it.place(); });
+    paintDim();
     requestAnimationFrame(follow);
   }
 
-  function hide() {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
-    hint.classList.remove("is-show");
-    section.classList.remove("is-hinting");
+  function hideOne(it) {
+    if (it.done) return;
+    it.done = true;
+    it.hint.classList.remove("is-show");
+    if (it.cfg.ring) section.classList.remove(it.cfg.ring);
+    shownList = shownList.filter(function (x) { return x !== it; });
+    if (!shownList.length) endGroup();
+    else paintDim();
   }
 
-  function show() {
-    if (shown || done) return;
-    shown = true;
-    follow();
-    hint.classList.add("is-show");
-    section.classList.add("is-hinting"); /* 카드 버튼도 함께 깜빡여 위치를 알려 줌 */
-    timer = setTimeout(hide, SHOW_TIME);
+  function endGroup() {
+    clearTimeout(groupTimer);
+    dim.classList.remove("is-show");
+    closeAll.classList.remove("is-show");
+    /* 남은(아직 안 보였던) 안내가 있으면 다음 묶음으로 */
+    check();
   }
 
-  var waitTimer = null;
-  function buttonsVisible() {
-    return !!findTarget();
+  function visibleItems() {
+    return items.filter(function (it) { return !it.done && !it.shown && it.cfg.target(); });
   }
 
-  /* 카드 버튼이 화면에 보이면 나타나고, 포트폴리오를 벗어나면 사라짐 */
+  function showGroup(list) {
+    /* 위에서 아래 순서로 번호 매김 */
+    var topOf = function (it) {
+      var t = it.cfg.target();
+      return t ? t.getBoundingClientRect().top : (it.rect ? it.rect.top : 1e9);
+    };
+    list.sort(function (a, b) { return topOf(a) - topOf(b); });
+    list.forEach(function (it, i) {
+      it.shown = true;
+      it.num.textContent = i + 1;
+      it.hint.classList.toggle("has-num", list.length > 1);
+      it.hint.classList.add("is-show");
+      if (it.cfg.ring) section.classList.add(it.cfg.ring); /* 버튼도 함께 깜빡여 위치를 알려 줌 */
+    });
+    shownList = list.slice();
+    dim.classList.add("is-show");
+    closeAll.classList.add("is-show");
+    if (!following) { following = true; follow(); }
+    clearTimeout(groupTimer);
+    groupTimer = setTimeout(function () {
+      shownList.slice().forEach(hideOne);
+    }, list.length > 1 ? SHOW_TIME_GROUP : SHOW_TIME);
+  }
+
+  /* 버튼이 화면에 보이면 나타나고, 포트폴리오를 벗어나면 사라짐 */
   function check() {
-    if (done) return;
-    if (!shown) {
-      /* 페이지를 불러오는 중 잠깐 스치는 경우는 제외: 0.5초 뒤에도 보일 때만 표시 */
-      if (waitTimer === null && window.scrollY > 0 && buttonsVisible()) {
-        waitTimer = setTimeout(function () {
-          waitTimer = null;
-          if (buttonsVisible()) show();
-        }, 500);
-      }
-    } else {
+    if (shownList.length) {
       var area = section.getBoundingClientRect();
-      if (area.bottom < window.innerHeight * 0.3 || area.top > window.innerHeight * 0.7) hide();
+      if (area.bottom < window.innerHeight * 0.3 || area.top > window.innerHeight * 0.7) {
+        shownList.slice().forEach(hideOne);
+        return;
+      }
+      /* 떠 있는 동안 새로 화면에 들어온 안내 대상은 같은 묶음에 합류 (번호를 다시 매기고 시간도 다시 채움) */
+      var more = visibleItems();
+      if (more.length) showGroup(shownList.concat(more));
+      return;
     }
+    /* 페이지를 불러오는 중 잠깐 스치는 경우는 제외: 0.5초 뒤에도 보일 때만 표시.
+       Visual 버튼과 카드 버튼은 같은 말풍선 묶음이라, 둘이 함께 보일 때까지 최대 2.5초 기다렸다가 같이 띄움 */
+    if (waitTimer === null && window.scrollY > 0 && visibleItems().length) {
+      var since = Date.now();
+      waitTimer = setInterval(function () {
+        if (shownList.length) { clearInterval(waitTimer); waitTimer = null; return; }
+        var list = visibleItems();
+        if (!list.length) { clearInterval(waitTimer); waitTimer = null; return; }
+        var elapsed = Date.now() - since;
+        var pair = items.filter(function (it) { return !it.done && it.cfg.pair; });
+        var pairReady = pair.every(function (it) { return list.indexOf(it) !== -1; });
+        /* 화면이 낮아 Visual 버튼과 카드 버튼이 한 화면에 안 들어갈 때만, 하나라도 보이면 먼저 띄움 */
+        var row = firstCardRow();
+        var vbtn = filters && filters.querySelector('.wk__filter[data-cat="visual"]');
+        var canFit = !(row && vbtn) || row.getBoundingClientRect().bottom - vbtn.getBoundingClientRect().top < window.innerHeight - 100;
+        if ((elapsed >= 500 && pairReady) || (!canFit && elapsed >= 2500)) {
+          clearInterval(waitTimer);
+          waitTimer = null;
+          showGroup(list);
+        }
+      }, 250);
+    }
+  }
+
+  /* 카드의 Design 버튼 */
+  makeItem({
+    label: "안내 닫기: Web, Design 버튼을 클릭하면 자세히 확인하실 수 있어요",
+    html: "<strong>Web · Design</strong> 버튼을 클릭하면<br>자세히 확인하실 수 있어요",
+    ring: "is-hinting",
+    pair: true,
+    clickArea: viewport,
+    clickSelector: ".wk__btn",
+    target: function () {
+      /* 맨 첫 번째 카드의 Design 버튼에만 (아래 다른 카드로 옮겨 가지 않음) */
+      var row = firstCardRow();
+      return row && fullyVisible(row, 80) ? row.lastElementChild : null;
+    }
+  });
+
+  /* VISUAL DESIGN 전환 버튼 */
+  if (filters) {
+    makeItem({
+      label: "안내 닫기: Visual Design 버튼을 클릭하면 비주얼 디자인 작업도 볼 수 있어요",
+      html: "<strong>Visual Design</strong> 버튼을 클릭하면<br>비주얼 디자인 작업도 볼 수 있어요",
+      ring: "is-hinting-filter",
+      pair: true,
+      clickArea: filters,
+      clickSelector: ".wk__filter",
+      target: function () {
+        var btn = filters.querySelector('.wk__filter[data-cat="visual"]:not(.is-on)');
+        return btn && fullyVisible(btn, 80) ? btn : null;
+      }
+    });
   }
 
   window.addEventListener("scroll", check, { passive: true });
   new IntersectionObserver(check, { threshold: [0, 0.1, 0.25, 0.5] }).observe(section);
-
-  /* 안내를 누르거나 카드 버튼을 누르면 바로 닫힘 */
-  hint.addEventListener("click", hide);
-  viewport.addEventListener("click", function (e) {
-    if (e.target.closest(".wk__btn")) hide();
-  });
 })();
 
 /* ===== 연락하기 ===== */
